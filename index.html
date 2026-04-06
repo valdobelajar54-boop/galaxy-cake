@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Galaxy Birthday Cake</title>
+
+<style>
+body {
+ margin:0;
+ overflow:hidden;
+ background:black;
+}
+</style>
+
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+<script src="https://threejs.org/examples/js/loaders/FontLoader.js"></script>
+<script src="https://threejs.org/examples/js/geometries/TextGeometry.js"></script>
+
+<script>
+
+// Scene
+const scene = new THREE.Scene();
+
+// Camera
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+camera.position.z = 24;
+
+// Renderer
+const renderer =
+new THREE.WebGLRenderer({ antialias:true });
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+document.body.appendChild(renderer.domElement);
+
+// Controls
+const controls =
+new THREE.OrbitControls(
+camera,
+renderer.domElement
+);
+
+controls.enableDamping = true;
+//
+// 🎵 LAGU SELAMAT ULANG TAHUN
+//
+
+const audioContext =
+new (window.AudioContext || window.webkitAudioContext)();
+
+function playBirthdaySong(){
+
+const notes = [
+262,262,294,262,349,330,
+262,262,294,262,392,349,
+262,262,523,440,349,330,294,
+466,466,440,349,392,349
+];
+
+let time = audioContext.currentTime;
+
+notes.forEach(freq => {
+
+const osc =
+audioContext.createOscillator();
+
+const gain =
+audioContext.createGain();
+
+osc.frequency.value = freq;
+osc.type = "sine";
+
+gain.gain.setValueAtTime(0.2,time);
+gain.gain.exponentialRampToValueAtTime(
+0.001,
+time+0.7
+);
+
+osc.connect(gain);
+gain.connect(audioContext.destination);
+
+osc.start(time);
+osc.stop(time+0.7);
+
+time += 0.50;
+
+});
+
+}
+//
+// 🔥 REMOVE BLACK BG
+//
+
+function removeBlackBackground(texture){
+
+const image = texture.image;
+
+const canvas =
+document.createElement("canvas");
+
+canvas.width = image.width;
+canvas.height = image.height;
+
+const ctx =
+canvas.getContext("2d");
+
+ctx.drawImage(image,0,0);
+
+const imageData =
+ctx.getImageData(
+0,0,
+canvas.width,
+canvas.height
+);
+
+const data = imageData.data;
+
+for(let i=0;i<data.length;i+=4){
+
+const r=data[i];
+const g=data[i+1];
+const b=data[i+2];
+
+if(r<40 && g<40 && b<40){
+
+data[i+3]=0;
+
+}
+
+}
+
+ctx.putImageData(imageData,0,0);
+
+texture.image=canvas;
+texture.needsUpdate=true;
+
+return texture;
+
+}
+
+//
+// 📸 LOAD FOTO
+//
+
+const loader =
+new THREE.TextureLoader();
+
+const textures=[];
+
+for(let i=1;i<=13;i++){
+
+loader.load(
+"foto"+i+".png",
+
+function(texture){
+
+texture=
+removeBlackBackground(texture);
+
+textures.push(texture);
+
+}
+
+);
+
+}
+
+//
+// 🌌 GALAXY GROUP
+//
+
+const galaxyGroup =
+new THREE.Group();
+
+scene.add(galaxyGroup);
+
+//
+// 🎂 CAKE 3D (LEBIH KECIL + PINK + TOPPING)
+//
+
+const cakeGroup = new THREE.Group();
+scene.add(cakeGroup);
+
+// SCALE keseluruhan cake (biar lebih kecil)
+cakeGroup.scale.set(0.7, 0.7, 0.7);
+
+//
+// Layer 1 (Pink)
+//
+const cake1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.8, 0.8, 0.3, 64),
+    new THREE.MeshStandardMaterial({ color: 0xff69b4 }) // pink
+);
+cake1.position.y = 0;
+cakeGroup.add(cake1);
+
+//
+// Frosting 1 (Putih)
+//
+const frosting1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.85, 0.85, 0.07, 64),
+    new THREE.MeshStandardMaterial({ color: 0xffffff })
+);
+frosting1.position.y = 0.16;
+cakeGroup.add(frosting1);
+
+//
+// Layer 2 (Pink muda)
+//
+const cake2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.55, 0.25, 64),
+    new THREE.MeshStandardMaterial({ color: 0xff85c1 })
+);
+cake2.position.y = 0.3;
+cakeGroup.add(cake2);
+
+//
+// Frosting 2
+//
+const frosting2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.6, 0.6, 0.06, 64),
+    new THREE.MeshStandardMaterial({ color: 0xffffff })
+);
+frosting2.position.y = 0.43;
+cakeGroup.add(frosting2);
+
+//
+// Layer 3
+//
+const cake3 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.4, 0.4, 0.2, 64),
+    new THREE.MeshStandardMaterial({ color: 0xff69b4 })
+);
+cake3.position.y = 0.55;
+cakeGroup.add(cake3);
+
+//
+// 🍫 Topping Coklat (lelehan)
+//
+const chocoTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 0.05, 64),
+    new THREE.MeshStandardMaterial({ color: 0x4b2e2e }) // coklat
+);
+chocoTop.position.y = 0.67;
+cakeGroup.add(chocoTop);
+
+//
+// 🍓 Stroberi (beberapa buah)
+//
+for (let i = 0; i < 5; i++) {
+
+    const strawberry = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xff0000 })
+    );
+
+    const angle = (i / 5) * Math.PI * 2;
+
+    strawberry.position.set(
+        Math.cos(angle) * 0.25,
+        0.75,
+        Math.sin(angle) * 0.25
+    );
+
+    cakeGroup.add(strawberry);
+}
+
+//
+// Candle
+//
+const candle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.03, 0.2, 32),
+    new THREE.MeshStandardMaterial({ color: 0xffffff })
+);
+candle.position.y = 0.9;
+cakeGroup.add(candle);
+
+//
+// Flame
+//
+const flame = new THREE.Mesh(
+    new THREE.SphereGeometry(0.05, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffaa00 })
+);
+flame.position.y = 1.05;
+cakeGroup.add(flame);
+
+//
+// Light
+//
+const candleLight = new THREE.PointLight(0xffaa00, 1.5, 6);
+candleLight.position.y = 1.05;
+cakeGroup.add(candleLight);
+
+//
+// Glow
+//
+const glowLight = new THREE.PointLight(0xff88aa, 0.5, 8);
+glowLight.position.set(0, 0.5, 0);
+cakeGroup.add(glowLight);
+
+//
+// Ambient Light
+//
+
+const ambientLight =
+new THREE.AmbientLight(
+0xffffff,
+0.4
+);
+
+scene.add(ambientLight);
+
+//
+// ✨ PARTICLE CAKE
+//
+
+const cakeParticles =
+new THREE.BufferGeometry();
+
+const particleCount = 150;
+
+const particlePos =
+new Float32Array(particleCount*3);
+
+for(let i=0;i<particleCount;i++){
+
+const angle =
+Math.random()*Math.PI*2;
+
+const r =
+Math.random()*1.5 + 1;
+
+particlePos[i*3] =
+Math.cos(angle)*r;
+
+particlePos[i*3+1] =
+(Math.random()-0.5)*1.2 +0.6;
+
+particlePos[i*3+2] =
+Math.sin(angle)*r;
+
+}
+
+cakeParticles.setAttribute(
+'position',
+new THREE.BufferAttribute(
+particlePos,
+3
+)
+);
+
+const cakeParticleMat =
+new THREE.PointsMaterial({
+ color:0xffcc88,
+ size:0.05
+});
+
+const cakeSparkles =
+new THREE.Points(
+cakeParticles,
+cakeParticleMat
+);
+
+cakeGroup.add(cakeSparkles);
+//
+// 🎉 CONFETTI
+//
+
+const confettiGeometry =
+new THREE.BufferGeometry();
+
+const confettiCount = 300;
+
+const confettiPos =
+new Float32Array(confettiCount*3);
+
+for(let i=0;i<confettiCount;i++){
+
+confettiPos[i*3] =
+(Math.random()-0.5)*4;
+
+confettiPos[i*3+1] =
+Math.random()*3 + 2;
+
+confettiPos[i*3+2] =
+(Math.random()-0.5)*4;
+
+}
+
+confettiGeometry.setAttribute(
+'position',
+new THREE.BufferAttribute(
+confettiPos,
+3
+)
+);
+
+const confettiMaterial =
+new THREE.PointsMaterial({
+ color:0xffff00,
+ size:0.08
+});
+
+const confetti =
+new THREE.Points(
+confettiGeometry,
+confettiMaterial
+);
+
+confetti.visible=false;
+
+scene.add(confetti);
+//
+// 🌌 GALAXY PARTICLES (tetap sama)
+//
+
+const totalParticles=15000;
+const radius=10;
+const innerRadius=5;
+const branches=2;
+
+setTimeout(()=>{
+
+for(let i=0;i<totalParticles;i++){
+
+const texture=
+textures[
+Math.floor(Math.random()*textures.length)
+];
+
+if(!texture) continue;
+let r = Math.pow(Math.random(), 1.3) * radius;
+const material =
+new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true
+});
+
+const sprite=
+new THREE.Sprite(material);
+
+const branchAngle =
+(i % branches) / branches * Math.PI * 2;
+
+// distribusi radius (lebih padat di tengah)
+// 🚫 kurangi partikel dekat cake
+if(r < 4 && Math.random() < 0.7){
+    continue;
+}
+
+// 🚫 kosongkan tengah (area cake)
+const holeRadius = 3; // bisa kamu atur
+
+if(r < holeRadius){
+    r = holeRadius + Math.random() * 1.5;
+}
+
+// spiral (semakin ke luar makin muter)
+const spin = r * 3.5;
+
+// pusat terang (inti galaxy)
+const centerStrength = Math.exp(-r * 0.5);
+
+const angle = branchAngle + spin ;
+
+sprite.position.x =
+Math.cos(angle) * r + (Math.random() - 0.5) * 0.03;
+
+sprite.position.z =
+Math.sin(angle) * r + (Math.random() - 0.5) * 0.03;
+
+// tinggi tipis (biar flat seperti galaxy)
+sprite.position.y =
+(Math.random() - 0.5) * 1.5 * (1 - r / radius);
+
+if(Math.random()<0.05){
+
+sprite.position.x=
+(Math.random()-0.5)*20;
+
+sprite.position.y=
+(Math.random()-0.5)*10;
+
+sprite.position.z=
+(Math.random()-0.5)*20;
+
+}
+
+const size =
+0.5 * centerStrength + 0.1;
+
+sprite.scale.set(size, size, 1);
+
+galaxyGroup.add(sprite);
+
+}
+
+},1200);
+
+//
+// ⭐ STARS
+//
+
+const starGeometry=
+new THREE.BufferGeometry();
+
+const starCount=6000;
+
+const starPositions=
+new Float32Array(starCount*3);
+
+for(let i=0;i<starCount*3;i++){
+starPositions[i]=
+(Math.random()-0.5)*160;
+}
+
+starGeometry.setAttribute(
+'position',
+new THREE.BufferAttribute(
+starPositions,
+3
+)
+);
+
+const starMaterial=
+new THREE.PointsMaterial({
+ size:0.05,
+ color:0xffffff
+});
+
+const stars=
+new THREE.Points(
+starGeometry,
+starMaterial
+);
+
+scene.add(stars);
+//
+// ✍️ TEXT UCAPAN ULANG TAHUN
+//
+
+let textMesh1, textMesh2, textMesh3;
+let fontReady = false;
+const fontLoader = new THREE.FontLoader();
+fontLoader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', function(font){
+    fontReady = true;
+
+    const textMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,          // warna dasar terang
+    emissive: 0xff69b4,       // warna glow (biru neon)
+    emissiveIntensity: 1.2    // tingkat terang
+});
+
+    // ATAS CAKE
+    textMesh1 = new THREE.Mesh(
+        new THREE.TextGeometry("Happy Birthday Kak Elisa", { font, size:0.23, height:0.04 }),
+        textMat
+    );
+    textMesh1.position.set(-1.8, 1.6, 0); // di atas cake
+    textMesh1.rotation.set(0,0,0);      // menghadap kamera
+    textMesh1.visible = false;
+    cakeGroup.add(textMesh1);
+
+    // KANAN CAKE
+    textMesh2 = new THREE.Mesh(
+        new THREE.TextGeometry("Panjang Umur", { font, size:0.18, height:0.04 }),
+        textMat
+    );
+    textMesh2.position.set(1.1, 0.5, 0); // kanan cake
+    textMesh2.rotation.set(0,0,0);       // tetap menghadap kamera
+    textMesh2.visible = false;
+    cakeGroup.add(textMesh2);
+
+    // KIRI CAKE
+    textMesh3 = new THREE.Mesh(
+        new THREE.TextGeometry("Tetap Semangat", { font, size:0.18, height:0.04 }),
+        textMat
+    );
+    textMesh3.position.set(-2.9, 0.5, 0); // kiri cake
+    textMesh3.rotation.set(0,0,0);        // tetap menghadap kamera
+    textMesh3.visible = false;
+    cakeGroup.add(textMesh3);
+
+// BAWAH
+const textGeo4 =
+new THREE.TextGeometry(
+"Tiup lilin dengan klik lilinnya",
+{
+font: font,
+size:0.18,
+height:0.04
+}
+);
+
+textGeo4.center();
+
+const textMesh4 =
+new THREE.Mesh(
+textGeo4,
+textMat
+);
+
+textMesh4.position.set(
+0,
+-0.8,
+0
+);
+
+cakeGroup.add(textMesh4);
+
+}
+);
+//
+// 🖱️ KLIK LILIN
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener("click", function(event){
+
+    // posisi mouse
+    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObject(candle, true);
+
+    if(intersects.length > 0 && fontReady){
+
+        // 🔥 Matikan api
+        flame.visible = false;
+
+        // 💡 Matikan cahaya
+        candleLight.intensity = 0;
+
+        // 🎵 Lagu
+        playBirthdaySong();
+
+        // 🎉 Confetti
+        confetti.visible = true;
+
+        // ✨ Teks muncul
+        textMesh1.visible = true;
+        textMesh2.visible = true;
+        textMesh3.visible = true;
+    }
+
+});
+//
+// 🎬 ANIMATION
+//
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+galaxyGroup.rotation.y += 0.0006; // lebih pelan
+
+galaxyGroup.rotation.x =
+Math.sin(Date.now()*0.0002)*0.08;
+
+galaxyGroup.rotation.z += 0.0001; // lebih smooth
+
+if(flame.visible){
+
+candleLight.intensity =
+1.4 + Math.random()*0.3;
+
+flame.scale.y =
+1 + Math.random()*0.2;
+
+}
+
+cakeSparkles.rotation.y += 0.002;
+galaxyGroup.children.forEach((sprite, i) => {
+
+    const time = Date.now() * 0.0003;
+
+    sprite.position.x += Math.sin(time + i) * 0.0005;
+    sprite.position.z += Math.cos(time + i) * 0.0005;
+
+});
+//
+// 🎉 CONFETTI JATUH
+//
+
+if(confetti.visible){
+
+const pos =
+confetti.geometry.attributes.position;
+
+for(let i=0;i<confettiCount;i++){
+
+pos.array[i*3+1] -= 0.02;
+
+if(pos.array[i*3+1] < 0){
+
+pos.array[i*3+1] =
+Math.random()*3 + 2;
+
+}
+
+}
+
+pos.needsUpdate=true;
+
+}
+
+//
+// ✨ ANIMASI TEKS
+//
+
+if(textMesh1 && textMesh1.visible){
+
+textMesh1.scale.x += 0.02;
+textMesh1.scale.y += 0.02;
+
+if(textMesh1.scale.x > 1){
+
+textMesh1.scale.set(1,1,1);
+
+}
+
+}
+
+if(textMesh2 && textMesh2.visible){
+
+textMesh2.scale.x += 0.02;
+textMesh2.scale.y += 0.02;
+
+if(textMesh2.scale.x > 1){
+
+textMesh2.scale.set(1,1,1);
+
+}
+
+}
+
+if(textMesh3 && textMesh3.visible){
+
+textMesh3.scale.x += 0.02;
+textMesh3.scale.y += 0.02;
+
+if(textMesh3.scale.x > 1){
+
+textMesh3.scale.set(1,1,1);
+
+}
+
+}
+controls.update();
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+window.addEventListener(
+"resize",
+()=>{
+
+camera.aspect=
+window.innerWidth/window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+}
+);
+
+</script>
+
+</body>
+</html>
